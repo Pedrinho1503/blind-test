@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hans Zimmer Blind Test — Solo</title>
+<style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#1a2030;--gold:#e5b85c;--muted:#aab2c4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#273047,#10131c 55%);font:16px system-ui;color:#f6f7fb;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}.hero{text-align:center;padding:22px 8px 18px}
+.eyebrow{letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-size:.72rem;font-weight:700}
+h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.04;margin:10px 0}.sub{color:var(--muted)}
+.panel{background:#1a2030eF;border:1px solid #ffffff18;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 40px #0003}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:12px 16px;background:var(--gold);color:#171717;font-weight:750;font-size:1rem;cursor:pointer}
+button.secondary{background:#30394d;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+.progress{height:7px;background:#30394d;border-radius:8px;overflow:hidden;margin:12px 0}.bar{height:100%;background:var(--gold);width:0}
+#player{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#080a10;margin-top:12px}
+.big{font-size:2rem;font-weight:800;color:var(--gold)}.muted{color:var(--muted);font-size:.9rem}
+input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #46516a;background:#111725;color:#fff;margin:5px 0 10px}
+label{font-size:.85rem;color:#cbd2e0}details{border-top:1px solid #ffffff18;padding:12px 0}summary{cursor:pointer;font-weight:700}
+.answer{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#29334a}.answer.show{display:block}
+.trackline{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff12}
+.small{font-size:.8rem;color:var(--muted)}.notice{background:#3a2f1b;border:1px solid #6d5428;padding:12px;border-radius:12px;color:#f3d9a1}
+</style>
+</head>
+<body><main>
+<header class="hero"><div class="eyebrow">Blind test cinéma · mode solo</div><h1>HANS ZIMMER<br>BLIND TEST</h1><p class="sub">16 passages · À toi de reconnaître la musique</p></header>
+<section class="panel">
+ <div class="row"><div><div class="muted">EXTRAIT</div><div class="big" id="counter">1 / 16</div></div><div style="text-align:right"><div class="muted">SCORE</div><div class="big" id="score">0</div></div></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="row"><span class="muted" id="status">Prêt à jouer</span><button class="secondary" id="shuffle">Mélanger</button></div>
+ <iframe id="player" title="Lecteur YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="about:blank"></iframe>
+ <p class="small" id="missing">Si le lecteur reste vide, ajoute le lien YouTube de ce passage dans la liste ci-dessous.</p>
+ <div class="row"><button id="reveal" class="secondary">Révéler la réponse</button><button id="next">Passage suivant →</button></div>
+ <div class="answer" id="answer"></div>
+ <div class="row" style="margin-top:12px"><button id="correct">+1 point : film</button><button id="correctTitle" class="secondary">+1 point : titre</button></div>
+</section>
+<section class="panel"><h2>Ta playlist</h2><p class="muted">Les morceaux déjà identifiés sont conservés. Les champs sans lien sont à compléter : aucun lien n'a été inventé.</p><div id="playlist"></div></section>
+<section class="panel"><h2>Règles</h2><p>1 point pour le film et 1 point pour le titre. Maximum : 32 points avec les informations actuellement renseignées. Les réponses se révèlent après ta tentative.</p><p class="notice">Les liens YouTube sont lus dans un lecteur intégré. Certains contenus peuvent bloquer la lecture intégrée selon les réglages de leur chaîne.</p><button class="secondary" id="reset">Recommencer la partie</button>
+</section>
+</main>
+<script>
+const tracks=[
+ {film:"Inception",title:"Time",url:""},
+ {film:"Gladiator",title:"Now We Are Free",url:""},
+ {film:"The Dark Knight",title:"A Watchful Guardian",url:""},
+ {film:"Dune",title:"Paul's Dream",url:""},
+ {film:"Le Roi Lion",title:"This Land",url:""},
+ {film:"Sherlock Holmes",title:"Discombobulate",url:""},
+ {film:"Pirates des Caraïbes",title:"One Day",url:"https://youtu.be/R9kQWipVk64?is=6Ce9YMUEp1AEjanm"},
+ {film:"Pirates des Caraïbes",title:"Up Is Down",url:"https://youtu.be/dfgJYRdNwDE?is=0mwJVPQ3NTu6Iutb"},
+ {film:"Pirates des Caraïbes",title:"Up Is Down (passage conservé)",url:"https://youtu.be/dfgJYRdNwDE?is=0mwJVPQ3NTu6Iutb"},
+ {film:"Pirates des Caraïbes",title:"One Day (passage conservé)",url:"https://youtu.be/R9kQWipVk64?is=6Ce9YMUEp1AEjanm"},
+ {film:"Inception",title:"Titre à préciser",url:"https://youtu.be/c56t7upa8Bk?is=zNsENrqe"},
+ {film:"Sherlock Holmes",title:"Titre à préciser",url:""},
+ {film:"The Dark Knight Rises",title:"Titre à préciser",url:""},
+ {film:"Gladiator",title:"Titre à préciser",url:""},
+ {film:"F1",title:"Titre à préciser",url:""},
+ {film:"Le Roi Lion",title:"Titre à préciser",url:""}
+];
+let order=tracks.map((_,i)=>i),pos=0,score=0,awardedFilm=new Set(),awardedTitle=new Set();
+const $=id=>document.getElementById(id);
+function ytEmbed(url){if(!url)return "";try{let u=new URL(url);let id=u.hostname.includes("youtu.be")?u.pathname.slice(1):u.searchParams.get("v");return id?"https://www.youtube.com/embed/"+id+"?rel=0&playsinline=1":""}catch(e){return ""}}
+function current(){return tracks[order[pos]]}
+function render(){
+ let t=current();$("counter").textContent=(pos+1)+" / 16";$("score").textContent=score;$("bar").style.width=((pos+1)/16*100)+"%";
+ $("status").textContent="Passage "+(pos+1);$("answer").classList.remove("show");$("answer").textContent="";
+ let embed=ytEmbed(t.url);$("player").src=embed||"about:blank";$("missing").textContent=embed?"Écoute l'extrait puis tente de deviner.":"Lien YouTube manquant pour ce passage : ajoute-le dans « Ta playlist ».";
+ $("reveal").disabled=false;$("correct").disabled=awardedFilm.has(order[pos]);$("correctTitle").disabled=awardedTitle.has(order[pos]);
+}
+function renderList(){
+ $("playlist").innerHTML="";
+ tracks.forEach((t,i)=>{
+  let d=document.createElement("details");if(i===0)d.open=false;
+  let s=document.createElement("summary");s.textContent=(i+1)+". "+t.film+" — "+t.title;d.appendChild(s);
+  let lf=document.createElement("label");lf.textContent="Lien YouTube";d.appendChild(lf);
+  let inp=document.createElement("input");inp.type="url";inp.placeholder="https://youtu.be/...";inp.value=t.url;inp.addEventListener("change",()=>{tracks[i].url=inp.value.trim();if(order[pos]===i)render()});d.appendChild(inp);
+  let info=document.createElement("div");info.className="small";info.textContent=t.url?"Lien renseigné":"Lien à ajouter";d.appendChild(info);$("playlist").appendChild(d);
+ });
+}
+$("reveal").onclick=()=>{let t=current();$("answer").innerHTML="<strong>Réponse :</strong><br>"+t.film+"<br>"+t.title;$("answer").classList.add("show")};
+$("correct").onclick=()=>{let i=order[pos];if(!awardedFilm.has(i)){awardedFilm.add(i);score++;$("score").textContent=score;$("correct").disabled=true}};
+$("correctTitle").onclick=()=>{let i=order[pos];if(!awardedTitle.has(i)){awardedTitle.add(i);score++;$("score").textContent=score;$("correctTitle").disabled=true}};
+$("next").onclick=()=>{if(pos<15){pos++;render()}else{$("status").textContent="Partie terminée !";$("answer").innerHTML="Score final : "+score+" points";$("answer").classList.add("show")}};
+$("shuffle").onclick=()=>{order=tracks.map((_,i)=>i).sort(()=>Math.random()-.5);pos=0;render()};
+$("reset").onclick=()=>{order=tracks.map((_,i)=>i);pos=0;score=0;awardedFilm.clear();awardedTitle.clear();render()};
+renderList();render();
+</script></body></html>
